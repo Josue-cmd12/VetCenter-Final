@@ -1,0 +1,15 @@
+FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+WORKDIR /src
+COPY ["VetCenter/VetCenter.csproj", "VetCenter/"]
+RUN dotnet restore "VetCenter/VetCenter.csproj"
+COPY . .
+WORKDIR "/src/VetCenter"
+RUN dotnet build "VetCenter.csproj" -c Release -o /app/build
+RUN dotnet publish "VetCenter.csproj" -c Release -o /app/publish
+
+FROM mcr.microsoft.com/dotnet/aspnet:9.0
+WORKDIR /app
+COPY --from=build /app/publish .
+ENV ASPNETCORE_HTTP_PORTS=8080
+EXPOSE 8080
+ENTRYPOINT ["dotnet", "VetCenter.dll"]
